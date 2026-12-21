@@ -1,0 +1,16 @@
+# ---- Web server ----
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.5
+
+# ---- Machine learning ----
+# IMPORTANT: the .pkl model file only loads safely with the SAME versions it was trained with.
+# On the computer where you trained the model, run:
+#     pip freeze | findstr /i "scikit-learn xgboost pandas numpy joblib"      (Windows)
+#     pip freeze | grep -iE "scikit-learn|xgboost|pandas|numpy|joblib"        (Mac / Linux)
+# then replace the five lines below with the exact versions, for example  scikit-learn==1.6.1
+scikit-learn
+xgboost
+pandas
+numpy
+joblib

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loan risk check</title>
+  <meta name="description" content="Enter a loan applicant's details and see the model's estimated chance of default.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <svg id="rosette" class="rosette" viewBox="-400 -400 800 800" aria-hidden="true"></svg>
+
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="var(--teal)"/>
+        <path d="M8 21 L14 14 L18 18 L24 10" fill="none" stroke="var(--on-teal)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Loan risk check</span>
+    </div>
+    <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark theme">
+      <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: the application form -->
+    <section class="intake" aria-labelledby="pageTitle">
+      <h1 id="pageTitle" class="title">
+        <span class="mask"><span class="line">Will this loan</span></span>
+        <span class="mask"><span class="line">be repaid?</span></span>
+      </h1>
+      <p class="lede reveal">Enter the applicant's details. The model estimates the chance that the loan defaults and compares it with the lender's flag line.</p>
+
+      <div class="examples reveal" role="group" aria-label="Quick fill">
+        <button type="button" class="chip" data-example="safe">Fill a low-risk example</button>
+        <button type="button" class="chip" data-example="risky">Fill a high-risk example</button>
+        <button type="button" class="chip chip-quiet" data-example="clear">Clear form</button>
+      </div>
+
+      <form id="form" class="form reveal" novalidate>
+
+        <fieldset>
+          <legend>About the applicant</legend>
+
+          <div class="row">
+            <label for="age">Age</label>
+            <div class="control">
+              <div class="field"><input id="age" name="age" type="number" inputmode="numeric" min="18" max="100" step="1" placeholder="35" aria-describedby="err-age"><span class="unit">years</span></div>
+              <p class="err" id="err-age" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="income">Yearly income</label>
+            <div class="control">
+              <div class="field"><span class="unit unit-pre">$</span><input id="income" name="income" type="number" inputmode="decimal" min="1" step="100" placeholder="60000" aria-describedby="err-income"></div>
+              <p class="err" id="err-income" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="emp">Time in current job</label>
+            <div class="control">
+              <div class="field"><input id="emp" name="emp" type="number" inputmode="decimal" min="0" max="60" step="0.5" placeholder="4" aria-describedby="err-emp"><span class="unit">years</span></div>
+              <p class="err" id="err-emp" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="row">
+            <span class="label" id="lbl-home">Home</span>
+            <div class="control">
+              <div class="seg" role="radiogroup" aria-labelledby="lbl-home" aria-describedby="err-home">
+                <label><input type="radio" name="home" value="RENT"><span>Rent</span></label>
+                <label><input type="radio" name="home" value="MORTGAGE"><span>Mortgage</span></label>
+                <label><input type="radio" name="home" value="OWN"><span>Own</span></label>
+                <label><input type="radio" name="home" value="OTHER"><span>Other</span></label>
+              </div>
+              <p class="err" id="err-home" role="alert"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>About the loan</legend>
+
+          <div class="row">
+            <label for="intent">Purpose</label>
+            <div class="control">
+              <div class="field field-select">
+                <select id="intent" name="intent" aria-describedby="err-intent">
+                  <option value="" selected disabled>Choose a purpose</option>
+                  <option value="EDUCATION">Education</option>
+                  <option value="MEDICAL">Medical</option>
+                  <option value="VENTURE">Starting or growing a business</option>
+                  <option value="PERSONAL">Personal</option>
+                  <option value="DEBTCONSOLIDATION">Paying off other debt</option>
+                  <option value="HOMEIMPROVEMENT">Home improvement</option>
+                </select>
+              </div>
+              <p class="err" id="err-intent" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="amnt">Loan amount</label>
+            <div class="control">
+              <div class="field"><span class="unit unit-pre">$</span><input id="amnt" name="amnt" type="number" inputmode="decimal" min="1" step="100" placeholder="10000" aria-describedby="err-amnt"></div>
+              <p class="err" id="err-amnt" role="alert"></p>
+              <p class="hint" id="shareHint">Share of yearly income: <strong id="shareValue">–</strong></p>
+            </div>
+          </div>
+
+          <div id="lenderFields" hidden>
+            <div class="row">
+              <span class="label" id="lbl-grade">Loan grade</span>
+              <div class="control">
+                <div class="seg seg-grade" role="radiogroup" aria-labelledby="lbl-grade" aria-describedby="err-grade">
+                  <label><input type="radio" name="grade" value="A"><span>A</span></label>
+                  <label><input type="radio" name="grade" value="B"><span>B</span></label>
+                  <label><input type="radio" name="grade" value="C"><span>C</span></label>
+                  <label><input type="radio" name="grade" value="D"><span>D</span></label>
+                  <label><input type="radio" name="grade" value="E"><span>E</span></label>
+                  <label><input type="radio" name="grade" value="F"><span>F</span></label>
+                  <label><input type="radio" name="grade" value="G"><span>G</span></label>
+                </div>
+                <p class="hint">A is the safest grade, G the riskiest. The lender sets it.</p>
+                <p class="err" id="err-grade" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="row">
+              <label for="rate">Interest rate</label>
+              <div class="control">
+                <div class="field"><input id="rate" name="rate" type="number" inputmode="decimal" min="0" max="40" step="0.01" placeholder="11.5" aria-describedby="err-rate"><span class="unit">% a year</span></div>
+                <p class="err" id="err-rate" role="alert"></p>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Credit history</legend>
+
+          <div class="row">
+            <span class="label" id="lbl-prior">Has defaulted before</span>
+            <div class="control">
+              <div class="seg" role="radiogroup" aria-labelledby="lbl-prior" aria-describedby="err-prior">
+                <label><input type="radio" name="prior" value="N"><span>No</span></label>
+                <label><input type="radio" name="prior" value="Y"><span>Yes</span></label>
+              </div>
+              <p class="err" id="err-prior" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="hist">Length of credit history</label>
+            <div class="control">
+              <div class="field"><input id="hist" name="hist" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="6" aria-describedby="err-hist"><span class="unit">years</span></div>
+              <p class="err" id="err-hist" role="alert"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button id="submitBtn" class="btn" type="submit">
+            <span class="btn-label">Check risk</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <p class="form-error" id="formError" role="alert"></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- RIGHT: the verdict -->
+    <aside class="verdict" id="verdict" aria-live="polite" aria-labelledby="vTitle">
+      <h2 id="vTitle" class="v-title" tabindex="-1">Waiting for an application</h2>
+      <p id="vText" class="v-text">Fill in the form and press Check risk. The result appears here.</p>
+
+      <div class="ruler" id="ruler">
+        <div class="track">
+          <div class="zone zone-ok" id="zoneOk"></div>
+          <div class="zone zone-flag" id="zoneFlag"></div>
+          <div class="fill" id="fill"></div>
+        </div>
+        <div class="flag-line" id="flagLine" hidden>
+          <span class="flag-label" id="flagLabel">Flag line</span>
+        </div>
+        <div class="pin" id="pin" hidden>
+          <span class="pin-value" id="pinValue">0%</span>
+          <span class="pin-stem"></span>
+        </div>
+        <div class="scale" aria-hidden="true">
+          <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+        </div>
+      </div>
+
+      <div class="checks" id="checksWrap" hidden>
+        <h3>Worth a second look</h3>
+        <ul id="checks"></ul>
+        <p class="small">These are general checks on the inputs. The model's score does not come from these rules.</p>
+      </div>
+
+      <p class="disclaimer">An estimate from a machine-learning model trained on a public dataset. It is not financial advice or a lending decision.</p>
+    </aside>
+  </main>
+
+  <script src="/script.js"></script>
+</body>
+</html>
